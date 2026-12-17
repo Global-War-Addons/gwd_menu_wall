@@ -1,4 +1,4 @@
-# Shadow Of Chernobyl Menu
+# Menu — Shadow Of Chernobyl
 
 A fire by a brick wall at the power plant. Moving metal buttons on a mechanical panel.
 
