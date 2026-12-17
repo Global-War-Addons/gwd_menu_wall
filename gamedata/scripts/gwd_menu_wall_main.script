@@ -1,0 +1,10 @@
+-- A provider runs only while selected. Its view and assets belong to the slot layer.
+function on_load(ctx)
+  if addons.slot_active("ui.main_menu") == ctx.id then
+    gwd_menu_wall_view.install()
+  end
+end
+
+function on_unload(ctx)
+  addons.unhook_owner(ctx.id)
+end

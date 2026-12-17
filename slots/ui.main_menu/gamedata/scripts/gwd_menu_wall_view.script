@@ -1,0 +1,199 @@
+-- Mounted only with the chosen ui.main_menu provider. The game owns all windows.
+local skin = {
+  file = "gwd_menu_wall.xml",
+  back = "ui\\gwd_menu_wall\\scene",
+  shade = "ui\\gwd_menu_wall\\shade",
+  top = false,
+  art = "ui\\gwd_menu_wall\\actions",
+  mark = "ui\\gwd_menu_wall\\badge",
+  brand = true,
+  fit = true,
+  fx = "ui\\gwd_menu_wall\\motion",
+  ink = {41, 28, 21},
+  hot = {25, 15, 9},
+  accent = {255, 207, 135},
+  badge = {338, 122, 594, 305},
+  space = 0,
+  w = 450,
+  h = 50,
+  column = 18,
+  instrument = false,
+  rail = false,
+  numbers = false
+}
+local movement = gwd_menu_wall_motion
+local items = {
+  {"btn_credits", "OnButton_credits_clicked"},
+  {"btn_load", "OnButton_load_clicked"},
+  {"btn_faction_editor", "OnButton_faction_editor_clicked"},
+  {"btn_achievements", "OnButton_achievements_clicked"},
+  {"btn_options", "OnButton_options_clicked"},
+  {"btn_quit", "OnButton_quit_clicked"}
+}
+
+-- The base animates the two textures, including its 170 ms fade and press effect.
+-- Apply the matching label colour only when the base has updated it.
+local function effects(_, tiles)
+  if not tiles or tiles.skin ~= skin then return end
+  for _, tile in ipairs(tiles) do
+    if tile.enabled and (not tile.was_enabled or tile.last_hover ~= tile.hover or tile.last_press ~= tile.press) then
+      local color = tile.hover >= 0.5 and skin.hot or skin.ink
+      tile.label:TextControl():SetTextColor(addons.ui.theme.color(color))
+    end
+    tile.was_enabled, tile.last_hover, tile.last_press = tile.enabled, tile.hover, tile.press
+  end
+  if tiles.motion then tiles.motion.update() end
+end
+
+local function key_press(menu, key, action)
+  local tiles, i = menu.tiles, menu.tile_focus
+  if tiles and tiles.skin == skin and tiles.motion and i and key == DIK_keys.DIK_RETURN and
+    action == ui_events.WINDOW_KEY_PRESSED and tiles[i].button:IsEnabled() then
+    tiles.motion.press(i)
+  end
+end
+
+local function clear_colors(menu)
+  if menu.tiles and menu.tiles.skin == skin then
+    for _, tile in ipairs(menu.tiles) do tile.last_hover = nil end
+  end
+end
+
+local function focus(menu, index)
+  local old = menu.tiles[menu.tile_focus]
+  if old then old.focused, old.pressed_at = false, nil end
+  menu.tile_focus = index
+  if index then menu.tiles[index].focused = true end
+end
+
+-- Keep the start menu's native click/sound callbacks, Enter, arrows and Tab.
+-- The array is in visual order, including the boundary with the addon column.
+local function init(next_init, menu, original)
+  if not menu.tile_menu or not menu.gw_background then return next_init(menu, original) end
+  local xml = CScriptXmlInit()
+  xml:ParseFile(skin.file)
+  local fx, fy = gw_main_tiles.fit_scale()
+  local ox, oy = 512*(1-fx), 384*(1-fy)
+  local draw = addons.ui.draw.new({parent=menu, xml=xml, sx=fx*1024/1600, sy=fy*768/900})
+  local background = menu.gw_background
+  local r = background.texture_rect
+  if skin.fit then
+    -- Keep the PDA and its hit boxes together, with a soft backdrop at other ratios.
+    background.texture = skin.shade
+    r = {0, 0, 400, 225}
+    draw:image_region("field", skin.back, 0, 0, 1672, 941,
+      ox/draw.sx, oy/draw.sy, 1600, 900, background.layer)
+  else
+    background.texture = skin.back
+    -- Preserve the scout's face above the skyline on ultrawide monitors.
+    if skin.top then r[2], r[4] = r[2]*0.22, r[4]-r[2]*0.78 end
+    draw:image_region("shade", skin.shade, 0, 0, 400, 225,
+      0, 0, 1024/draw.sx, 768/draw.sy, background.layer)
+  end
+  background.texture_rect = r
+  background.control:InitTexture(background.texture)
+  background.control:SetTextureRect(Frect():set(r[1], r[2], r[3], r[4]))
+
+  local badge = skin.badge
+  if skin.brand then
+    draw:image_region("brand", "ui\\ui_gw_logo", 18, 68, 294, 151,
+      badge[1]+ox/draw.sx, badge[2]+oy/draw.sy, badge[3], badge[4])
+  else
+    draw:image_region("badge", skin.mark, 0, 0, 200, 200,
+      badge[1]+ox/draw.sx, badge[2]+oy/draw.sy, badge[3], badge[4])
+    local series = draw:static("series", "series")
+    local title = draw:static("title", "title")
+    local suffix = draw:static("suffix", "suffix")
+    utils.fit_widescreen_ui(series, true, 1672/941)
+    utils.fit_widescreen_ui(title, true, 1672/941)
+    utils.fit_widescreen_ui(suffix, true, 1672/941)
+    title:AdjustWidthToText()
+    local start = title:GetWndPos()
+    suffix:SetWndPos(start.x + title:GetWidth() + skin.space*draw.sx, start.y)
+  end
+  menu.tiles = {skin=skin, draw=draw}
+  menu.tile_actions = {}
+  for i, item in ipairs(items) do
+    local name = item[1]
+    local button = xml:InitButton(name, menu)
+    utils.fit_widescreen_ui(button, true, 1672/941)
+    menu:Register(button, name)
+    local w, h = skin.w, skin.h
+    local row = 2 + (i-1)*(h*2+4)
+    local tile = {
+      button=button,
+      frame=draw:image_region(name.."_frame", skin.art, 2, row, w*2, h*2, 0, 0, w, h, button),
+      focus=draw:image_region(name.."_focus", skin.art, w*2+6, row, w*2, h*2, 0, 0, w, h, button)
+    }
+    tile.label = draw:static(name.."_text", name..":label", button)
+    utils.fit_widescreen_ui(tile.label, false, 1672/941)
+    if skin.numbers then
+      tile.number=draw:static(name.."_number", name..":number", button)
+      utils.fit_widescreen_ui(tile.number, false, 1672/941)
+      tile.npos=tile.number:GetWndPos()
+    end
+    menu.tiles[i], menu.tile_actions[i] = tile, item[2]
+    menu:AddCallback(name, ui_events.STATIC_FOCUS_RECEIVED, function() focus(menu, i) end)
+    menu:AddCallback(name, ui_events.STATIC_FOCUS_LOST, function()
+      if menu.tile_focus == i then focus(menu, nil) end
+    end)
+    menu:AddCallback(name, ui_events.BUTTON_DOWN, function()
+      tile.pressed_at = time_global_async()
+      if menu.tiles.motion then menu.tiles.motion.press(i) end
+    end)
+  end
+  gw_main_tiles.reset(menu)
+end
+
+local function finish(_, menu)
+  if not menu.tiles or menu.tiles.skin ~= skin then return end
+  -- Keep the player, developer logo and version on the native bottom edge.
+  local fx, fy = gw_main_tiles.fit_scale()
+  local player = menu.gw_music_button
+  player:SetWndPos(365, 724)
+  menu.gw_music_title:SetWndPos(437, 729)
+  menu.gw_music_title:SetWidth(442)
+  for _, bar in ipairs(menu.gw_music_bars) do
+    bar:SetTextureColor(addons.ui.theme.color(skin.accent))
+  end
+  for i, lang in ipairs({"rus", "eng"}) do
+    local button = menu.language_buttons[lang]
+    if skin.instrument then
+      button:SetWndPos(512*(1-fx) + (117 + (i-1)*34)*fx, 384*(1-fy) + 538*fy)
+    else
+      button:SetWndPos(922 + (i-1)*37, 737-14*fy)
+    end
+  end
+  -- Run after the replacement hook has returned. A failing effect can never
+  -- make the hook host retry the stock grid over already registered buttons.
+  local draw = menu.tiles.draw
+  menu.tiles.draw = nil
+  menu.tiles.motion = movement.mount(menu,draw,skin,512*(1-fx),384*(1-fy))
+  menu.tiles.motion.update()
+end
+
+-- The stock registry lays out and scrolls the optional third-party commands.
+local function column(menu)
+  if not menu.tiles or menu.tiles.skin ~= skin or not menu.gw_addon_buttons_origin then return end
+  local origin = menu.gw_addon_buttons_origin
+  origin.x, origin.y = skin.column, 113
+  if skin.rail then
+    -- Keep even a full column clear of the horizontal buttons.
+    local fx = gw_main_tiles.fit_scale()
+    for _, tile in ipairs(menu.tiles) do
+      local b = tile.button
+      local pos = b:GetWndPos()
+      tile.original_x = tile.original_x or pos.x
+      b:SetWndPos(512*(1-fx) + (tile.original_x-512*(1-fx))*0.88, pos.y)
+    end
+  end
+end
+
+function install()
+  addons.hook("gw_main_tiles.init", init)
+  addons.hook_before("gw_main_tiles.reset", clear_colors)
+  addons.hook_before("gw_main_tiles.keyboard", key_press)
+  addons.hook_after("utils.update_menu_button_effects", effects)
+  addons.hook_after("gw_menu_music.init_ui", finish)
+  addons.hook_before("gw_registry.menu_buttons_refresh", column)
+end

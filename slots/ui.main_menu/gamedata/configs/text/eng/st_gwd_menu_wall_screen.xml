@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<string_table>
+  <string id="st_gwd_menu_wall_rus"><text>RU</text></string>
+  <string id="st_gwd_menu_wall_eng"><text>EN</text></string>
+  <string id="st_gwd_menu_wall_war"><text>New War</text></string>
+  <string id="st_gwd_menu_wall_load"><text>Load</text></string>
+  <string id="st_gwd_menu_wall_factions"><text>Faction Editor</text></string>
+  <string id="st_gwd_menu_wall_medal"><text>Achievements</text></string>
+  <string id="st_gwd_menu_wall_options"><text>Options</text></string>
+  <string id="st_gwd_menu_wall_exit"><text>Exit</text></string>
+</string_table>

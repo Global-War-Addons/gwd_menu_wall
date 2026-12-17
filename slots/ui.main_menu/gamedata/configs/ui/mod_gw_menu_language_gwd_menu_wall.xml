@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<w>
+  <language_rus override="replace" x="920" y="720" width="31" height="28">
+    <flag x="0" y="0" width="31" height="26"><text font="dossier_gw_ls11_heading26" r="255" g="207" b="135" align="c" vert_align="c" complex_mode="0">st_gwd_menu_wall_rus</text></flag>
+    <focus x="2" y="1" width="27" height="25" stretch="1"><texture a="58" r="255" g="207" b="135">ui\gw_music_white</texture></focus>
+    <selected x="4" y="26" width="23" height="2" stretch="1"><texture r="255" g="207" b="135">ui\gw_music_white</texture></selected>
+  </language_rus>
+  <language_eng override="replace" x="956" y="720" width="31" height="28">
+    <flag x="0" y="0" width="31" height="26"><text font="dossier_gw_ls11_heading26" r="255" g="207" b="135" align="c" vert_align="c" complex_mode="0">st_gwd_menu_wall_eng</text></flag>
+    <focus x="2" y="1" width="27" height="25" stretch="1"><texture a="58" r="255" g="207" b="135">ui\gw_music_white</texture></focus>
+    <selected x="4" y="26" width="23" height="2" stretch="1"><texture r="255" g="207" b="135">ui\gw_music_white</texture></selected>
+  </language_eng>
+</w>
