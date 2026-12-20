@@ -1,0 +1,11 @@
+<string_table>
+  <string id="st_gwd_loading_soc">
+    <text>Shadow of Chernobyl</text>
+  </string>
+  <string id="st_gwd_loading_soc_desc">
+    <text>Вид на ЧАЭС из промокшего ремонтного цеха.</text>
+  </string>
+  <string id="st_gwd_loading_soc_ready">
+    <text>Нажмите любую клавишу</text>
+  </string>
+</string_table>

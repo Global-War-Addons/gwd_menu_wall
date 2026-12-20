@@ -1,0 +1,11 @@
+<string_table>
+  <string id="st_gwd_loading_soc">
+    <text>Shadow of Chernobyl</text>
+  </string>
+  <string id="st_gwd_loading_soc_desc">
+    <text>A view of the power plant from a rain-soaked maintenance shop.</text>
+  </string>
+  <string id="st_gwd_loading_soc_ready">
+    <text>Press any key</text>
+  </string>
+</string_table>

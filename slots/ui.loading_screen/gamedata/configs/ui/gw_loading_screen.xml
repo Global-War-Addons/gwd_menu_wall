@@ -1,0 +1,32 @@
+<w>
+  <layer x="0" y="0" width="1024" height="768" stretch="1">
+    <texture r="255" g="255" b="255">ui\gwd_loading_soc\scene</texture>
+  </layer>
+  <layer x="143" y="618" width="75" height="120" stretch="1" pulse_ms="940">
+    <texture r="255" g="255" b="255">ui\gwd_loading_soc\glow</texture>
+  </layer>
+  <layer x="752" y="515" width="215" height="34">
+    <text r="226" g="173" b="100" font="letterica25" align="l" vert_align="c">st_gwd_loading_soc</text>
+  </layer>
+  <layer x="752" y="567" width="169" height="36" bind="level">
+    <text r="243" g="235" b="222" font="letterica25" align="l" vert_align="c" />
+  </layer>
+  <layer x="921" y="567" width="65" height="36" bind="percent">
+    <text r="226" g="173" b="100" font="letterica25" align="r" vert_align="c" />
+  </layer>
+  <layer x="752" y="610" width="234" height="24" stretch="1">
+    <texture r="255" g="255" b="255">ui\gwd_loading_soc\track</texture>
+  </layer>
+  <layer x="752" y="610" width="234" height="24" stretch="1" bind="progress">
+    <texture r="255" g="255" b="255">ui\gwd_loading_soc\fill</texture>
+  </layer>
+  <layer x="752" y="610" width="234" height="24" stretch="1">
+    <texture r="255" g="255" b="255">ui\gwd_loading_soc\bezel</texture>
+  </layer>
+  <layer x="752" y="645" width="234" height="34" when="loading" bind="phase">
+    <text r="243" g="235" b="222" font="letterica18" align="l" vert_align="c" />
+  </layer>
+  <layer x="752" y="645" width="234" height="34" when="ready" pulse_ms="2200">
+    <text r="226" g="173" b="100" font="letterica18" align="l" vert_align="c">st_gwd_loading_soc_ready</text>
+  </layer>
+</w>
